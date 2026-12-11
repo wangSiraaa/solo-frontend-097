@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>旧版股道甘特墙 · 缺陷复现（死像素列宽 / 交叉读写 / 色块互压）</title>
+  <link rel="stylesheet" href="/legacy.css" />
+</head>
+<body>
+  <div class="legacy-app">
+    <header class="legacy-header">
+      <h1>旧版接发车股道甘特墙 v0.9（缺陷复现）</h1>
+      <span class="legacy-banner">⚠ 死像素列宽 + 交叉读写强算 + 单泳道无防撞</span>
+      <span class="spacer"></span>
+      <button type="button" id="reproPortrait">一键复现：切往竖屏 390px</button>
+      <button type="button" id="reproWide">恢复宽屏重算</button>
+      <button type="button" id="reproStorm">连续拉动风暴（8 次重算）</button>
+      <span class="legacy-stats" id="legacyStats">boot…</span>
+    </header>
+    <div class="legacy-viewport" id="legacyViewport">
+      <div class="legacy-stage" id="legacyStage">
+        <div class="legacy-axis-row">
+          <div class="legacy-axis-label">股道＼时间（列宽写死 6px/分）</div>
+          <div class="legacy-axis-lane" id="legacyAxis"></div>
+        </div>
+        <div id="legacyRows"></div>
+      </div>
+    </div>
+  </div>
+  <div class="legacy-note">
+    本页为验收第一项的<strong>旧版对照复现</strong>：时间刻度列写死固定像素（全天 8640px，必出横向滚动条）；
+    窗口变化时多个监听交叉读写、逐块强制回流；竖屏自适应仍套用写死的 58px 最小块宽且无泳道分配，
+    相邻车次色条大面积互压、整墙反复跳闪。改版页为 <a href="/" style="color:#9fe8ff">/（现代弹性测算引擎）</a>。
+  </div>
+  <script src="/legacy.js" defer></script>
+</body>
+</html>

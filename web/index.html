@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>滨江东站 · 股道时刻甘特墙与调配服务</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M7 22V10h3v9h6v3H7zm11 0V10h3v9h4v3h-7z' fill='%237dd3fc'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ================= 顶栏（两视图共用） ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="15" rx="3" />
+          <path d="M4 11h16" />
+          <circle cx="8.5" cy="15" r="1.2" fill="#e0f2fe" />
+          <circle cx="15.5" cy="15" r="1.2" fill="#e0f2fe" />
+          <path d="M9 21l-2 2M15 21l2 2" />
+        </svg>
+      </div>
+      <div>
+        <h1>滨江东站 · 高铁枢纽综控大厅</h1>
+        <div class="sub">接发车股道时刻甘特墙 · 弹性折栏 / 零叠压 / 跨屏切换</div>
+      </div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span class="status-pill"><span class="status-dot"></span><span id="serviceStatus">服务初始化中…</span></span>
+    <a class="btn btn-ghost btn-sm" href="/legacy.html" target="_blank" rel="noopener">缺陷复现页（旧版对照）</a>
+  </header>
+
+  <!-- ================= 首屏：仅站台股道索引 ================= -->
+  <main id="indexView" class="index-page">
+    <section class="hero">
+      <div class="hero-text">
+        <h2>全站股道索引</h2>
+        <p>
+          32 条站台股道分属北场（北咽喉 01G–16G）与南场（南咽喉 17G–32G）。
+          启服时以确定性随机流现算当日全天客运运行图；点击下方按钮后才异步载入时刻甘特排布引擎包，
+          在超宽拼接大屏、普通宽屏与站台竖屏之间任意切换，条块零叠压、无横向滚动。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="openGanttBtn" class="btn btn-primary" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12"/><circle cx="19" cy="18" r="2.4"/></svg>
+          打开时刻甘特
+        </button>
+        <button id="refreshIndexBtn" class="btn" type="button">刷新工况</button>
+      </div>
+    </section>
+
+    <section class="stat-grid" id="statGrid" aria-label="运行概览">
+      <div class="stat-card"><div class="k">站台股道</div><div class="v cyan" id="statTracks">—<small>条</small></div></div>
+      <div class="stat-card"><div class="k">当日列车（R2 修订图）</div><div class="v" id="statTrains">—<small>趟</small></div></div>
+      <div class="stat-card"><div class="k">联锁施工闭锁股道</div><div class="v red" id="statLocks">—<small>条</small></div></div>
+      <div class="stat-card"><div class="k">南咽喉剩余接发额度</div><div class="v green" id="statSouthQuota">—<small>列次</small></div></div>
+      <div class="stat-card"><div class="k">北咽喉剩余接发额度</div><div class="v amber" id="statNorthQuota">—<small>列次</small></div></div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <h3>站台股道索引</h3>
+        <span class="hint">色块状态为服务端权威工况；搜索可按股道号 / 场别过滤</span>
+        <div class="search-box">
+          <input id="trackSearch" type="search" placeholder="搜索股道，如 08G / 南场" autocomplete="off" aria-label="搜索股道" />
+        </div>
+      </div>
+      <div class="panel-body" id="trackIndexBody">
+        <div class="wall-loading" style="position:static;min-height:120px"><span class="spin"></span>正在加载股道索引…</div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <h3>验收仿真控制台</h3>
+        <span class="hint">同一套确定性运行图下，注入联锁闭锁 / 咽喉额度工况，供三项并行检验复现</span>
+      </div>
+      <div class="panel-body">
+        <div class="sim-grid">
+          <div class="sim-group">
+            <h4>联锁施工闭锁态</h4>
+            <p>对指定股道注入 CBI 施工闭锁；调配审核将立刻拒批。默认 08G / 09G 已闭锁。</p>
+            <div class="sim-actions">
+              <button class="btn btn-sm btn-danger" type="button" data-sim="lock-05">将 05G 设为闭锁</button>
+              <button class="btn btn-sm" type="button" data-sim="unlock-all">解除全部闭锁</button>
+            </div>
+          </div>
+          <div class="sim-group">
+            <h4>咽喉道口接发额度</h4>
+            <p>北咽喉计划额度已用尽（剩余 0）；南咽喉余量宽裕。可把任一头额置零验证挡单。</p>
+            <div class="sim-actions">
+              <button class="btn btn-sm btn-danger" type="button" data-sim="north-zero">北咽喉额归零</button>
+              <button class="btn btn-sm" type="button" data-sim="south-zero">南咽喉额归零</button>
+              <button class="btn btn-sm" type="button" data-sim="quota-restore">恢复额度</button>
+            </div>
+          </div>
+          <div class="sim-group">
+            <h4>工况版本与重置</h4>
+            <p>每次工况变更推进 state.revision，供滞后快照错读检验；重置只恢复工况，不影响历史调配单。</p>
+            <div class="sim-actions">
+              <button class="btn btn-sm btn-primary" type="button" data-sim="reset">重置确定性工况</button>
+              <button class="btn btn-sm" type="button" data-sim="refresh-state">刷新状态读数</button>
+            </div>
+            <div class="sim-readout" id="simReadout" style="margin-top:10px">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="index-footer">
+      单机启动：<code>npm start</code>（默认 http://127.0.0.1:3000 ，可用 PORT 覆盖） · 零运行时依赖<br />
+      验收链路：<button class="link-btn" type="button" onclick="location.href='/legacy.html'">旧版缺陷复现页</button>
+      ｜ <button class="link-btn" type="button" id="openGanttBtn2">打开时刻甘特</button>
+      ｜ <code>npm run verify</code> 执行 bundle / 单测 / 几何基准 / API 场景 / 真机浏览器五项验收
+    </footer>
+  </main>
+
+  <!-- ================= 甘特视图（引擎异步挂载） ================= -->
+  <section id="ganttView" class="gantt-page" hidden>
+    <div class="gantt-toolbar">
+      <button id="backToIndexBtn" class="btn btn-sm btn-ghost" type="button">← 股道索引</button>
+      <span class="tb-title">接发车股道时刻甘特墙</span>
+      <label class="tb-field">运行图
+        <select id="versionSelect" aria-label="选择运行图版本"></select>
+      </label>
+      <span class="perf-badge" id="perfBadge" title="引擎最近一次批量重排耗时 / P90">重排 — ms</span>
+      <span class="tb-spacer"></span>
+      <span class="tb-field wg-legend" id="legendBox">
+        <span><i style="background:linear-gradient(180deg,#5cc8ff,#2f8fe8)"></i>G 高铁</span>
+        <span><i style="background:linear-gradient(180deg,#c4b5fd,#8b5cf6)"></i>D 动车</span>
+        <span><i style="background:linear-gradient(180deg,#6ee7b7,#10b981)"></i>C 城际</span>
+        <span><i style="background:#f59e0b"></i>已调配</span>
+      </span>
+      <button id="ordersBtn" class="btn btn-sm" type="button">调配单台账 <span id="orderCount" class="status-pill" style="padding:1px 8px;margin-left:2px">0</span></button>
+    </div>
+
+    <div class="wall-layout">
+      <div id="wallHost">
+        <div class="wall-loading" id="wallLoading"><span class="spin"></span>正在异步载入排布引擎包并生成泳道…</div>
+      </div>
+
+      <aside class="alloc-panel" id="allocPanel" aria-label="车次股道调整">
+        <div class="alloc-head">
+          <h3>股道调配</h3>
+          <div class="sub" id="allocSub">点选甘特墙中的任一趟车次条块，提交目标股道调整；服务端独立审核联锁闭锁与咽喉额度。</div>
+        </div>
+        <div class="alloc-body" id="allocBody">
+          <div class="alloc-placeholder">
+            <div>
+              <span class="big">🚄</span>
+              尚未选择车次<br />
+              点击墙面上的色条即可调单<br />
+              窄屏下本面板以底部弹层呈现
+            </div>
+          </div>
+        </div>
+        <div class="alloc-foot" id="allocFoot" hidden>
+          <button id="submitAllocBtn" class="btn btn-primary btn-block" type="button">提交股道调配单</button>
+          <div class="note">审核以服务端当前工况为准；同一车次换版后可另出新单，历史单据冻结不可改。</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 调配单抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="ordersDrawer" aria-label="调配单台账" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>股道调配单台账（只追加 · 已冻结）</h3>
+      <button class="btn btn-sm btn-ghost" id="closeDrawerBtn" type="button">关闭</button>
+    </div>
+    <div class="drawer-body" id="ordersBody"></div>
+  </aside>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

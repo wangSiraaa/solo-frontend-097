@@ -1,0 +1,24 @@
+{
+  "name": "hsr-track-gantt-wall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "高铁客运站股道时刻甘特弹性折栏墙 + 股道调配服务（单机可启，确定性运行图）",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/",
+    "verify:bundle": "node scripts/check-bundle.mjs",
+    "verify:api": "node scripts/verify-api.mjs",
+    "verify:layout": "node scripts/bench-layout.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify": "npm run verify:bundle && npm test && npm run verify:layout && npm run verify:api && npm run verify:browser"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "playwright": "1.48.2"
+  }
+}

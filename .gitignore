@@ -1,0 +1,13 @@
+# 依赖（npm install 生成，不属于源码仓内容）
+node_modules/
+
+# 验收脚本生成的报告与截图（可由 npm run verify 重新生成）
+reports/
+
+# 日志与系统文件
+*.log
+.DS_Store
+npm-debug.log*
+
+# 本地浏览器库前缀（若使用脚本自助 provision）
+.browserlibs/
